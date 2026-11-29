@@ -402,21 +402,24 @@ class Client:
 
     def report_handler(self, args: Namespace) -> None:
         try:
-            start_flag = dateparser.parse(str(args.start))
-            end_flag = dateparser.parse(str(args.end))
+            start_flag = args.start
+            end_flag = args.end
+
+            if not isinstance(start_flag, datetime):
+                start_flag = dateparser.parse(str(start_flag))
+
+            if not isinstance(end_flag, datetime):
+                end_flag = dateparser.parse(str(end_flag))
 
             if start_flag is None or end_flag is None:
-                raise AttributeError
+                raise ValueError("Invalid date. Expected format: natural language or ISO date")
 
             if start_flag >= end_flag:
-                raise Exception("The start date cannot be greater than or the same as the end date")
-        except AttributeError:
-            logger.error("Invalid date. Expected format: natural language or ISO date")     
+                raise ValueError("The start date must be earlier than the end date")
+        except (ValueError, TypeError) as e:
+            logger.error(e)
             sys.exit(1)
-        except Exception as e:
-            logger.error(e)     
-            sys.exit(1)
-        
+                
         logs_dir = self.log_manager.logs_dir
         headers = [f"{YELLOW}PROCESS{RESET}", f"{YELLOW}TOTAL RUN TIME{RESET}", f"{YELLOW}ACTIVE DAYS{RESET}"]
         rows = []

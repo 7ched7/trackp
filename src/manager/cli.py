@@ -44,44 +44,44 @@ class CliManager:
         server_parser = subparsers.add_parser("server", help="manage server")
         server_subparser = server_parser.add_subparsers(dest="subcommand", required=True)
         
-        server_subparser.add_parser("run", help=argparse.SUPPRESS) 
-        server_start_parser = server_subparser.add_parser("start", help="start the server")
-        server_status_parser = server_subparser.add_parser("status", help="show the status of the server")
-        server_stop_parser = server_subparser.add_parser("stop", help="stop the server")
+        server_start_parser = server_subparser.add_parser("start", help="start server")
+        server_run_parser = server_subparser.add_parser("run", help="run server in foreground mode") 
+        server_status_parser = server_subparser.add_parser("status", help="show server status")
+        server_stop_parser = server_subparser.add_parser("stop", help="stop running server")
         
         ls_parser = subparsers.add_parser("ls", help="list all processes")
 
-        add_parser = subparsers.add_parser("add", help="start tracking a process")
+        add_parser = subparsers.add_parser("add", help="start tracking process")
         add_parser.add_argument("process", help="process name or pid to track")
         add_parser.add_argument("-n", "--name", type=self._len_check, help="add custom tracking id")
-        add_parser.add_argument("--fg", action="store_true", help="foreground mode")
+        add_parser.add_argument("--fg", action="store_true", help="track in foreground mode")
 
-        rm_parser = subparsers.add_parser("rm", help="stop tracking a process")
-        rm_parser.add_argument("id", help="id of the tracked process to stop")
+        rm_parser = subparsers.add_parser("rm", help="stop tracking process")
+        rm_parser.add_argument("id", help="tracking id to stop")
         rm_parser.add_argument("-v", "--verbose", action="store_true", help="show what is being done")
 
-        ps_parser = subparsers.add_parser("ps", help="show the status of tracked processes")
-        ps_parser.add_argument("-a", "--all", action="store_true", help="show both currently tracked and stopped processes")
-        ps_parser.add_argument("-d", "--detailed", action="store_true", help="show detailed information about tracked processes")
-
-        rename_parser = subparsers.add_parser("rename", help="rename tracking id of a process")
+        rename_parser = subparsers.add_parser("rename", help="rename tracking id")
         rename_parser.add_argument("id", help="current tracking id")
         rename_parser.add_argument("new_id", type=self._len_check, help="new tracking id")
         rename_parser.add_argument("-v", "--verbose", action="store_true", help="show what is being done")
 
-        report_parser = subparsers.add_parser("report", help="show report")
+        ps_parser = subparsers.add_parser("ps", help="show running tracked processes")
+        ps_parser.add_argument("-a", "--all", action="store_true", help="include stopped processes")
+        ps_parser.add_argument("-d", "--detailed", action="store_true", help="show detailed information")
+
+        report_parser = subparsers.add_parser("report", help="generate usage report")
         report_parser.add_argument("-s", "--start", default=datetime.combine(date.today(), datetime.min.time()), help="start date (e.g., \"2 months ago\", \"1 week ago\", \"2025-06-12\")")
         report_parser.add_argument("-e", "--end", default=datetime.now(), help="end date (e.g., \"today\", \"yesterday\", \"2025-07-12\")")
 
         config_parser = subparsers.add_parser("config", help="manage configuration")
         config_subparsers = config_parser.add_subparsers(dest="subcommand", required=True)
 
-        config_set_parser = config_subparsers.add_parser("set", help="set configuration")
-        config_set_parser.add_argument("-i", "--ip", help="set the ip address")
-        config_set_parser.add_argument("-p", "--port", type=int, help="set the port number")
-        config_set_parser.add_argument("-l", "--limit", type=int, help="set the maximum number of concurrently tracked processes")
+        config_set_parser = config_subparsers.add_parser("set", help="update user configuration")
+        config_set_parser.add_argument("-i", "--ip", help="set ip address")
+        config_set_parser.add_argument("-p", "--port", type=int, help="set port number")
+        config_set_parser.add_argument("-l", "--limit", type=int, help="set maximum number of tracked processes")
         config_set_parser.add_argument("-v", "--verbose", action="store_true", help="show what is being done")
-        config_show_parser = config_subparsers.add_parser("show", help="show the current configuration")
+        config_show_parser = config_subparsers.add_parser("show", help="show current configuration")
 
         reset_parser = subparsers.add_parser("reset", help="reset program")
         reset_parser.add_argument("target", choices=["all", "config", "logs"], help="what to reset")

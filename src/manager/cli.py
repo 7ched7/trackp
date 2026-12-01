@@ -32,7 +32,7 @@ class CliManager:
             return s
         raise argparse.ArgumentTypeError(f"id length must be between {min_length} and {max_length}")
 
-    def create_parser(self) -> None:
+    def create_parser(self) -> argparse.ArgumentParser:
         parser = self.CustomArgumentParser(
             prog=APP_NAME,
             description="Keep track of process runtime",
@@ -88,40 +88,47 @@ class CliManager:
         reset_parser.add_argument("-y", "--yes", action="store_true", help="skip confirmation")
         reset_parser.add_argument("-v", "--verbose", action="store_true", help="show what is being done")
 
+        return parser
+
+    def run(self) -> None:
+        parser = self.create_parser()
         args = parser.parse_args()
 
         if args.command == None: parser.print_help()
 
-        self._arg_controller(args)
-    
-    def _arg_controller(self, args: argparse.Namespace) -> None:
-        command = args.command
-        client = self.client 
-        server = self.server
-        
-        if command == "server":
-            subcommand = args.subcommand
-            
-            if subcommand == "start":
-                daemonize(server.run_server)()  
-                return                     
-            elif subcommand == "status":
-                client.status_handler()
-            elif subcommand == "stop":
-                client.stop_handler()
-
+        if args.command is None:
+            parser.print_help()
             return
 
-        command_handlers = {
-            "ls": client.ls_handler,
-            "add": lambda: daemonize(client.add_handler)(args),
-            "rm": lambda: client.rm_handler(args),
-            "ps": lambda: client.ps_handler(args),
-            "rename": lambda: client.rename_handler(args),
-            "report": lambda: client.report_handler(args),
-            "config": lambda: client.config_handler(args),
-            "reset": lambda: client.reset_handler(args)
+        self._dispatch_command(args)
+
+    def _server_handlers(self) -> dict:
+        return {
+            "start": lambda: daemonize(self.server.run_server)(),
+            "status": self.client.status_handler,
+            "stop": self.client.stop_handler,
         }
 
-        if command in command_handlers:
-            command_handlers[command]()
+    def _command_handlers(self, args: argparse.Namespace) -> dict:
+        return {
+            "ls": self.client.ls_handler,
+            "add": lambda: daemonize(self.client.add_handler)(args),
+            "rm": lambda: self.client.rm_handler(args),
+            "ps": lambda: self.client.ps_handler(args),
+            "rename": lambda: self.client.rename_handler(args),
+            "report": lambda: self.client.report_handler(args),
+            "config": lambda: self.client.config_handler(args),
+            "reset": lambda: self.client.reset_handler(args),
+        }
+    
+    def _dispatch_command(self, args: argparse.Namespace) -> None:
+        if args.command == "server":
+            self._dispatch(self._server_handlers(), args.subcommand)
+            return
+
+        self._dispatch(self._command_handlers(args), args.command)
+
+    def _dispatch(self, handlers: dict, command: str) -> None:
+        handler = handlers.get(command)
+        if handler is not None:
+            handler()

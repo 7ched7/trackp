@@ -46,10 +46,10 @@ class CliManager:
         
         server_start_parser = server_subparser.add_parser("start", help="start server")
         server_start_parser.add_argument("--fg", action="store_true", help="start in foreground mode")
-        server_status_parser = server_subparser.add_parser("status", help="show server status")
-        server_stop_parser = server_subparser.add_parser("stop", help="stop running server")
+        server_subparser.add_parser("status", help="show server status")
+        server_subparser.add_parser("stop", help="stop running server")
         
-        ls_parser = subparsers.add_parser("ls", help="list all processes")
+        subparsers.add_parser("ls", help="list all processes")
 
         add_parser = subparsers.add_parser("add", help="start tracking process")
         add_parser.add_argument("process", help="process name or pid to track")
@@ -81,7 +81,7 @@ class CliManager:
         config_set_parser.add_argument("-p", "--port", type=int, help="set port number")
         config_set_parser.add_argument("-l", "--limit", type=int, help="set maximum number of tracked processes")
         config_set_parser.add_argument("-v", "--verbose", action="store_true", help="show what is being done")
-        config_show_parser = config_subparsers.add_parser("show", help="show current configuration")
+        config_subparsers.add_parser("show", help="show current configuration")
 
         reset_parser = subparsers.add_parser("reset", help="reset program")
         reset_parser.add_argument("target", choices=["all", "config", "logs"], help="what to reset")
@@ -93,8 +93,6 @@ class CliManager:
     def run(self) -> None:
         parser = self.create_parser()
         args = parser.parse_args()
-
-        if args.command == None: parser.print_help()
 
         if args.command is None:
             parser.print_help()

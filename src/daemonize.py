@@ -50,10 +50,7 @@ def build_subprocess_command(*args) -> list[str]:
         return [sys.executable, sys.argv[0], *args]
 
 def _windows_detach():
-    if "server" in sys.argv and "start" in sys.argv:
-        cmd = build_subprocess_command("server", "run")
-    else:
-        cmd = build_subprocess_command(*sys.argv[1:], "--fg")
+    cmd = build_subprocess_command(*sys.argv[1:], "--fg")
 
     startupinfo = subprocess.STARTUPINFO()
     startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW

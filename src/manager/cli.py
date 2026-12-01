@@ -45,7 +45,7 @@ class CliManager:
         server_subparser = server_parser.add_subparsers(dest="subcommand", required=True)
         
         server_start_parser = server_subparser.add_parser("start", help="start server")
-        server_run_parser = server_subparser.add_parser("run", help="run server in foreground mode") 
+        server_start_parser.add_argument("--fg", action="store_true", help="start in foreground mode")
         server_status_parser = server_subparser.add_parser("status", help="show server status")
         server_stop_parser = server_subparser.add_parser("stop", help="stop running server")
         
@@ -102,10 +102,7 @@ class CliManager:
         if command == "server":
             subcommand = args.subcommand
             
-            if subcommand == "run":
-                server.run_server()
-                return
-            elif subcommand == "start":
+            if subcommand == "start":
                 daemonize(server.run_server)()  
                 return                     
             elif subcommand == "status":

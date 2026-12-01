@@ -82,7 +82,7 @@ class Server:
             sys.exit(1)
 
         server_socket.listen()
-        logger.debug("Server is up and running")
+        logger.info("Server is up and running")
 
         threads = []
 
@@ -128,7 +128,7 @@ class Server:
                 except OSError:
                     continue
         
-        logger.debug("Stopping the server")
+        logger.info("Stopping the server")
         self.stop_event.set()
     
     def status_handler(self, conn: socket.socket, server_socket: socket.socket):
@@ -163,7 +163,7 @@ class Server:
         # enforce maximum tracked process limit
         _, _,  limit = self.config_manager.get_config()
         if not len(tracked_processes) < limit:
-            logger.debug(f"Client {conn.getpeername()} attempted to add a process but reached limit")
+            logger.warning(f"Client {conn.getpeername()} attempted to add a process but reached limit")
             conn.send(b"limit")
             return
         
@@ -174,12 +174,12 @@ class Server:
             # validate uniqueness of process name and ID
             for key, value in tracked_processes.items():
                 if process["process_name"].lower() == value["process_name"].lower():
-                    logger.debug(f"Duplicate process name attempt by client {conn.getpeername()}: {process["process_name"]}")
+                    logger.warning(f"Duplicate process name attempt by client {conn.getpeername()}: {process["process_name"]}")
                     conn.send(b"duplicate process")
                     return
                 
                 elif key.lower() == id.lower():
-                    logger.debug(f"Duplicate ID attempt by client {conn.getpeername()}: {id}")
+                    logger.warning(f"Duplicate ID attempt by client {conn.getpeername()}: {id}")
                     conn.send(b"duplicate id")
                     return
             
@@ -187,7 +187,7 @@ class Server:
             tracked_processes[id] = process
             tracked_processes[id]["conn"] = conn
 
-        logger.debug(f"Process added by client {conn.getpeername()} | Process ID: {id}")
+        logger.info(f"Process added by client {conn.getpeername()} | Process ID: {id}")
         conn.send(b"ok")
 
     def rm_handler(self, conn: socket.socket, json_data: RemoveType) -> None:
@@ -202,7 +202,7 @@ class Server:
                 # remove from the tracked_processes 
                 del tracked_processes[json_data["process"]] 
 
-                logger.debug(f"Process {json_data["process"]} removed by client {conn.getpeername()}")
+                logger.info(f"Process {json_data["process"]} removed by client {conn.getpeername()}")
             else:
                 logger.warning(f"Client {conn.getpeername()} attempted to remove a non-existent process")
                 conn.send(b"error")
@@ -265,12 +265,12 @@ class Server:
 
         with lock:
             if new_id in tracked_processes.keys():
-                logger.debug(f"Client {conn.getpeername()} attempted to rename process but new ID {new_id} is already in use")
+                logger.warning(f"Client {conn.getpeername()} attempted to rename process but new ID {new_id} is already in use")
                 conn.send(b"duplicate")
                 return
             if id in tracked_processes.keys():
                 tracked_processes[new_id] = tracked_processes.pop(id)            
-                logger.debug(f"Process {id} renamed to {new_id} by client {conn.getpeername()}")
+                logger.info(f"Process {id} renamed to {new_id} by client {conn.getpeername()}")
             else:
                 logger.warning(f"Client {conn.getpeername()} attempted to rename a non-existent process: {id}")
                 conn.send(b"error")

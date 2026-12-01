@@ -252,7 +252,7 @@ class Client:
         process_info = self._get_process(args.process)
 
         if not process_info:
-            logger.info(f"Process information could not be received, waiting for {args.process} to start")
+            logger.warning(f"Process information could not be received, waiting for {args.process} to start")
             self.process_name = args.process
             self.process_pid = None
             self.start_time = None
